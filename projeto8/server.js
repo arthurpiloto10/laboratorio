@@ -1,5 +1,6 @@
 require("dotenv").config();
 const sequelize = require("./database");
+const Menu = require("./models/Menu");
 const Hero = require("./models/Hero");
 const Produto = require("./models/Produto");
 const Categoria = require("./models/Categoria");
@@ -12,6 +13,7 @@ const Numero = require('./models/Numero');
 const Marca = require('./models/Marca');
 const Case = require('./models/Case');
 const Contato = require('./models/Contato');
+const CallToAction = require('./models/CallToAction');
 const Plano = require('./models/Plano');
 const PlanoServico = require('./models/PlanoServico');
 Plano.hasMany(PlanoServico, {
@@ -77,6 +79,10 @@ app.use(async (req, res, next) => {
 });
 
 app.get(["/", "/home"], async (req, res) => {
+ 
+  const menus = await Menu.findAll({
+    order: [["posicao", "ASC"]]
+  });
   const hero = await Hero.findOne({
     raw: true,
   });
@@ -104,11 +110,16 @@ app.get(["/", "/home"], async (req, res) => {
   const cases = await Case.findAll({
     order: [["idCase", "DESC"]],
     limit: 8
-  })
+  });
   const dados = await Contato.findAll({
     order: [["idContato", "ASC"]],
     limit: 3
-  })
+  });
+
+  const callToAction = await CallToAction.findOne({
+    raw: true
+  });
+
   const planos = await Plano.findAll({
     include: [
       {
@@ -121,7 +132,7 @@ app.get(["/", "/home"], async (req, res) => {
       [{ model: PlanoServico, as: 'servicos'}, 'idPlanoServico', 'ASC']
     ]
   });
-  res.render("home", { hero, produtos, servicos, sobre, artigos, numeros, marcas, cases, dados, planos });
+  res.render("home", { menus, hero, produtos, servicos, sobre, artigos, numeros, marcas, cases, dados, callToAction, planos });
 });
 
 app.get("/produtos", async (req, res) => {

@@ -336,10 +336,10 @@
     <section class="call-to-action bg-danger text-white py-5">
         <div class="container d-lg-flex justify-content-between align-items-center py-5">
             <h2 class="fw-light fs-2 text-center text-lg-start fade-left">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit
+                <%= callToAction.titulo %>
             </h2>
             <div class="text-center text-lg-end fade-left" data-delay="0.1s">
-                <a href="" class="fs-3 d-inline-block text-uppercase text-decoration-none">Agendar</a>
+                <a href="<%= callToAction.btnUrl %>" class="fs-3 d-inline-block text-uppercase text-decoration-none" target="<%= callToAction.btnTarget %>"><%= callToAction.btnTexto %></a>
             </div>
         </div>
     </section>
