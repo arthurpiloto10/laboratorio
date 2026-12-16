@@ -8,22 +8,24 @@ Categoria.hasMany(Produto, { foreignKey: "idCategoria" });
 Produto.belongsTo(Categoria, { foreignKey: "idCategoria" });
 const Servico = require("./models/Servico");
 const Sobre = require("./models/Sobre");
-const Artigo = require('./models/Artigo');
-const Numero = require('./models/Numero');
-const Marca = require('./models/Marca');
-const Case = require('./models/Case');
-const Contato = require('./models/Contato');
-const CallToAction = require('./models/CallToAction');
-const Plano = require('./models/Plano');
-const PlanoServico = require('./models/PlanoServico');
+const Artigo = require("./models/Artigo");
+const Numero = require("./models/Numero");
+const Marca = require("./models/Marca");
+const Case = require("./models/Case");
+const Contato = require("./models/Contato");
+const CallToAction = require("./models/CallToAction");
+const Plano = require("./models/Plano");
+const PlanoServico = require("./models/PlanoServico");
 Plano.hasMany(PlanoServico, {
-  foreignKey: 'idPlano', 
-  as: 'servicos'
+  foreignKey: "idPlano",
+  as: "servicos",
 });
 PlanoServico.belongsTo(Plano, {
-  foreignKey: 'idPlano',
-  as: 'plano'
+  foreignKey: "idPlano",
+  as: "plano",
 });
+const Newsletter = require("./models/Newsletter");
+const { UniqueConstraintError, ValidationError } = require("sequelize");
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -73,16 +75,16 @@ app.use(async (req, res, next) => {
     order: sequelize.random(),
     limit: 4,
   });
+  const menus = await Menu.findAll({
+    order: [['posicao', 'ASC']]
+  });
   res.locals.categorias = categorias;
   res.locals.servicos = servicos;
+  res.locals.menus = menus;
   next();
 });
 
 app.get(["/", "/home"], async (req, res) => {
- 
-  const menus = await Menu.findAll({
-    order: [["posicao", "ASC"]]
-  });
   const hero = await Hero.findOne({
     raw: true,
   });
@@ -97,42 +99,54 @@ app.get(["/", "/home"], async (req, res) => {
   });
   const artigos = await Artigo.findAll({
     order: [["idArtigo", "DESC"]],
-    limit: 3
+    limit: 3,
   });
   const numeros = await Numero.findAll({
     order: [["idNumero", "ASC"]],
-    limit: 4
+    limit: 4,
   });
   const marcas = await Marca.findAll({
     order: [["idMarca", "ASC"]],
-    limit: 8
+    limit: 8,
   });
   const cases = await Case.findAll({
     order: [["idCase", "DESC"]],
-    limit: 8
+    limit: 8,
   });
   const dados = await Contato.findAll({
     order: [["idContato", "ASC"]],
-    limit: 3
+    limit: 3,
   });
 
   const callToAction = await CallToAction.findOne({
-    raw: true
+    raw: true,
   });
 
   const planos = await Plano.findAll({
     include: [
       {
         model: PlanoServico,
-        as: 'servicos'
-      }
+        as: "servicos",
+      },
     ],
     order: [
-      ['idPlano', 'ASC'],
-      [{ model: PlanoServico, as: 'servicos'}, 'idPlanoServico', 'ASC']
-    ]
+      ["idPlano", "ASC"],
+      [{ model: PlanoServico, as: "servicos" }, "idPlanoServico", "ASC"],
+    ],
   });
-  res.render("home", { menus, hero, produtos, servicos, sobre, artigos, numeros, marcas, cases, dados, callToAction, planos });
+  res.render("home", {
+    hero,
+    produtos,
+    servicos,
+    sobre,
+    artigos,
+    numeros,
+    marcas,
+    cases,
+    dados,
+    callToAction,
+    planos,
+  });
 });
 
 app.get("/produtos", async (req, res) => {
@@ -247,6 +261,30 @@ app.get("/blog/:slug", async (req, res) => {
     return res.status(404).render("404");
   }
   res.render("artigo-detalhe", { artigo });
+});
+
+app.post('/newsletter', async (req, res) => {
+  const emailRecebido = req.body?.email;
+  if (typeof emailRecebido !== 'string') {
+    return res.status(400).send('Informe um e-mail válido.');
+  }
+  const email = emailRecebido.trim().toLowerCase();
+  if (!email || email.length > 254) {
+    return res.status(400).send('Informe um e-mail válido.');
+  }
+  try {
+    await Newsletter.create({email});
+    return res.status(201).send('Inscrição confirmada!');
+  } catch (erro) {
+    if( erro instanceof UniqueConstraintError ) {
+      return res.status(409).send('Este e-mail já está inscrito.');
+    }
+    if (erro instanceof ValidationError) {
+      return res.status(400).send('Informe um e-mail válido.');
+    }
+    console.error('Erro ao salvar inscrição na Newsletter:', erro.name);
+    return res.status(500).send('Não foi possível concluir a inscrição.');
+  }
 });
 
 app.use((req, res) => {

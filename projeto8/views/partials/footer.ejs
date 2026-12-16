@@ -53,9 +53,9 @@
                 <h3 class="mb-3 -fade-left" data-delay="0.3s">
                     Newsletter
                 </h3>
-                <form action="" class="-fade-left" data-delay="0.4s">
-                    <input type="email" name="" id="" placeholder="E-mail" class="form-control form-control-lg">
-                    <button class="btn btn-success mt-3 btn-lg">
+                <form action="/newsletter" class="-fade-left" data-delay="0.4s" method="post">
+                    <input type="email" name="email" maxlength="254" placeholder="E-mail" class="form-control form-control-lg" required>
+                    <button class="btn btn-success mt-3 btn-lg" type="submit">
                         Inscrever
                     </button>
                 </form>
