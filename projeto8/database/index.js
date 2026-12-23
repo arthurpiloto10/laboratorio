@@ -8,6 +8,7 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     dialect: process.env.DB_DIALECT,
+    timezone: "-03:00",
     logging: false, // desativa logs SQL no console
     define: {
       timestamps: false, // se sua tabela não usa createdAt/updatedAt

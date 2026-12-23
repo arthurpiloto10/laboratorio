@@ -46,16 +46,16 @@
         <h2 class="text-center h2 fade-down mb-5">
             Fale conosco
         </h2>
-        <form action="" class="d-block">
-            <input type="text" name="" id="" placeholder="Nome" class="form-control mb-2 d-block w-100 fade-down bg-light"
+        <form action="/contato" class="d-block" method="post">
+            <input type="text" name="nome" placeholder="Nome" class="form-control mb-2 d-block w-100 fade-down bg-light"
                 data-delay="0.1s">
-            <input type="email" name="" id="" placeholder="E-mail" class="form-control mb-2 d-block w-100 fade-down bg-light"
+            <input type="email" name="email" placeholder="E-mail" class="form-control mb-2 d-block w-100 fade-down bg-light"
                 data-delay="0.2s">
-            <input type="number" name="" id="" placeholder="Telefone" class="form-control mb-2 d-block w-100 fade-down bg-light"
+            <input type="number" name="telefone" placeholder="Telefone" class="form-control mb-2 d-block w-100 fade-down bg-light"
                 data-delay="0.3s">
-            <textarea name="" id="" placeholder="Deixe sua mensagem aqui" rows="5"
+            <textarea name="mensagem" placeholder="Deixe sua mensagem aqui" rows="5"
                 class="form-control mb-2 d-block w-100 fade-down bg-light" data-delay="0.4s"></textarea>
-            <button class="btn btn-success d-block w-100 fs-2 fade-down" data-delay="0.5s">
+            <button class="btn btn-success d-block w-100 fs-2 fade-down" data-delay="0.5s" type="submit">
                 ENVIAR
             </button>
         </form>

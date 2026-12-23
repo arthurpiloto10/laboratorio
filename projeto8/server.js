@@ -25,6 +25,7 @@ PlanoServico.belongsTo(Plano, {
   as: "plano",
 });
 const Newsletter = require("./models/Newsletter");
+const FaleConosco = require("./models/FaleConosco");
 const { UniqueConstraintError, ValidationError } = require("sequelize");
 const express = require("express");
 const fs = require("fs");
@@ -76,7 +77,7 @@ app.use(async (req, res, next) => {
     limit: 4,
   });
   const menus = await Menu.findAll({
-    order: [['posicao', 'ASC']]
+    order: [["posicao", "ASC"]],
   });
   res.locals.categorias = categorias;
   res.locals.servicos = servicos;
@@ -200,6 +201,36 @@ app.get("/contato", (req, res) => {
   res.render("contato");
 });
 
+app.post(
+  "/contato",
+  express.urlencoded({ extended: false }),
+  async (req, res) => {
+    const { nome, email, telefone, mensagem } = req.body ?? {};
+    if (
+      ![nome, email, telefone, mensagem].every(
+        (valor) => typeof valor === "string" && valor.trim(),
+      )
+    ) {
+      return res.status(400).send("Preencha todos os campos.");
+    }
+    try {
+      await FaleConosco.create({
+        nome: nome.trim(),
+        email: email.trim(),
+        telefone: telefone.trim(),
+        mensagem: mensagem.trim(),
+      });
+      return res.status(201).send("Mensagem registrada com sucesso!");
+    } catch (erro) {
+      if (erro instanceof ValidationError) {
+        return res.status(400).send("Confira os dados do formulário.");
+      }
+      console.error("Erro ao salvar mensagem: ", erro.name);
+      return res.status(500).send("Não foi possível salvar a mensagem.");
+    }
+  },
+);
+
 app.get("/carrinho", (req, res) => {
   res.render("carrinho");
 });
@@ -263,29 +294,35 @@ app.get("/blog/:slug", async (req, res) => {
   res.render("artigo-detalhe", { artigo });
 });
 
-app.post('/newsletter', async (req, res) => {
-  const emailRecebido = req.body?.email;
-  if (typeof emailRecebido !== 'string') {
-    return res.status(400).send('Informe um e-mail válido.');
-  }
-  const email = emailRecebido.trim().toLowerCase();
-  if (!email || email.length > 254) {
-    return res.status(400).send('Informe um e-mail válido.');
-  }
-  try {
-    await Newsletter.create({email});
-    return res.status(201).send('Inscrição confirmada!');
-  } catch (erro) {
-    if( erro instanceof UniqueConstraintError ) {
-      return res.status(409).send('Este e-mail já está inscrito.');
+app.post(
+  "/newsletter",
+  express.urlencoded({ extended: false }),
+  async (req, res) => {
+    const emailRecebido = req.body?.email;
+    console.log(emailRecebido);
+    console.log(sequelize.options.timezone);
+    if (typeof emailRecebido !== "string") {
+      return res.status(400).send("Informe um e-mail válido.");
     }
-    if (erro instanceof ValidationError) {
-      return res.status(400).send('Informe um e-mail válido.');
+    const email = emailRecebido.trim().toLowerCase();
+    if (!email || email.length > 254) {
+      return res.status(400).send("Informe um e-mail válido.");
     }
-    console.error('Erro ao salvar inscrição na Newsletter:', erro.name);
-    return res.status(500).send('Não foi possível concluir a inscrição.');
-  }
-});
+    try {
+      await Newsletter.create({ email });
+      return res.status(201).send("Inscrição confirmada!");
+    } catch (erro) {
+      if (erro instanceof UniqueConstraintError) {
+        return res.status(409).send("Este e-mail já está inscrito.");
+      }
+      if (erro instanceof ValidationError) {
+        return res.status(400).send("Informe um e-mail válido.");
+      }
+      console.error("Erro ao salvar inscrição na Newsletter:", erro.name);
+      return res.status(500).send("Não foi possível concluir a inscrição.");
+    }
+  },
+);
 
 app.use((req, res) => {
   res.status(404).render("404");
